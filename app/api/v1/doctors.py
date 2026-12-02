@@ -5,6 +5,7 @@ from app.core.dependencies import require_roles
 from app.db.session import get_db
 from app.models.enums import UserRole
 from app.models.user import User
+from app.schemas.appointment import AppointmentResponse
 
 from app.schemas.doctor import (
     DoctorAccountCreate,
@@ -12,6 +13,11 @@ from app.schemas.doctor import (
     DoctorUpdate,
     DoctorResponse,
 )
+from app.services.appointments import (
+    get_doctor_appointments,
+    complete_doctor_appointment,
+)
+from app.models.profile import DoctorProfile
 
 from app.services.doctor import (
     create_doctor_account,
@@ -139,6 +145,63 @@ def get_my_doctor_profile(
         )
 
     return doctor
+
+@router.get(
+    "/me/appointments",
+    response_model=list[AppointmentResponse],
+)
+def get_my_doctor_appointments(
+    db: Session = Depends(get_db),
+    current_user: User = Depends(require_roles(UserRole.DOCTOR)),
+):
+    doctor = get_doctor_by_user_id(db, current_user.id)
+
+    if doctor is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Doctor profile not found",
+        )
+
+    return get_doctor_appointments(
+        db=db,
+        doctor_id=doctor.id,
+    )
+
+@router.patch(
+    "/me/appointments/{appointment_id}/complete",
+    response_model=AppointmentResponse,
+)
+def complete_my_doctor_appointment(
+    appointment_id: int,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(require_roles(UserRole.DOCTOR)),
+):
+    doctor = get_doctor_by_user_id(db, current_user.id)
+
+    if doctor is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Doctor profile not found",
+        )
+
+    try:
+        return complete_doctor_appointment(
+            db=db,
+            doctor_id=doctor.id,
+            appointment_id=appointment_id,
+        )
+
+    except LookupError:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Appointment not found",
+        )
+
+    except ValueError as error:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail=str(error),
+        )
 
 
 @router.get(

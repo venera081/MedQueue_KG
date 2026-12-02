@@ -10,3 +10,4 @@ class UserRole(str, Enum):
 class AppointmentStatus(str, Enum):
     BOOKED = "BOOKED"
     CANCELLED = "CANCELLED"
+    COMPLETED = "COMPLETED"

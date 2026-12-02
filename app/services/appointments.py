@@ -294,3 +294,49 @@ def cancel_appointment(
     db.refresh(appointment)
 
     return appointment
+
+def get_doctor_appointments(
+    db: Session,
+    doctor_id: int,
+) -> list[Appointment]:
+
+    statement = (
+        select(Appointment)
+        .where(Appointment.doctor_id == doctor_id)
+        .order_by(
+            Appointment.appointment_date,
+            Appointment.start_time,
+        )
+    )
+
+    return list(db.scalars(statement).all())
+
+
+def complete_doctor_appointment(
+    db: Session,
+    doctor_id: int,
+    appointment_id: int,
+) -> Appointment:
+    statement = select(Appointment).where(
+        Appointment.id == appointment_id,
+        Appointment.doctor_id == doctor_id,
+    )
+
+    appointment = db.scalars(statement).first()
+
+    if appointment is None:
+        raise LookupError("Appointment not found")
+
+    if appointment.status != AppointmentStatus.BOOKED:
+        raise ValueError("Only booked appointments can be completed")
+
+    appointment.status = AppointmentStatus.COMPLETED
+
+    try:
+        db.commit()
+        db.refresh(appointment)
+    except IntegrityError:
+        db.rollback()
+        raise
+
+    return appointment
