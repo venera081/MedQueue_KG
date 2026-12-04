@@ -5,7 +5,7 @@ from app.core.dependencies import require_roles
 from app.db.session import get_db
 from app.models.enums import UserRole
 from app.models.user import User
-from app.schemas.appointment import AppointmentResponse
+from app.schemas.appointment import AppointmentResponse, DoctorAppointmentResponse
 
 from app.schemas.doctor import (
     DoctorAccountCreate,
@@ -148,7 +148,7 @@ def get_my_doctor_profile(
 
 @router.get(
     "/me/appointments",
-    response_model=list[AppointmentResponse],
+    response_model=list[DoctorAppointmentResponse],
 )
 def get_my_doctor_appointments(
     db: Session = Depends(get_db),

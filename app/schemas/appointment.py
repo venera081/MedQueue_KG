@@ -43,3 +43,12 @@ class AppointmentResponse(BaseModel):
 
 class AppointmentStatusUpdate(BaseModel):
     status: AppointmentStatus
+
+class PatientInfo(BaseModel):
+    first_name: str
+    last_name: str
+    phone: str
+
+
+class DoctorAppointmentResponse(AppointmentResponse):
+    patient: PatientInfo

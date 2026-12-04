@@ -298,10 +298,18 @@ def cancel_appointment(
 def get_doctor_appointments(
     db: Session,
     doctor_id: int,
-) -> list[Appointment]:
+) -> list[dict]:
 
     statement = (
-        select(Appointment)
+        select(Appointment, User)
+        .join(
+            PatientProfile,
+            Appointment.patient_id == PatientProfile.id,
+        )
+        .join(
+            User,
+            PatientProfile.user_id == User.id,
+        )
         .where(Appointment.doctor_id == doctor_id)
         .order_by(
             Appointment.appointment_date,
@@ -309,8 +317,28 @@ def get_doctor_appointments(
         )
     )
 
-    return list(db.scalars(statement).all())
+    results = db.execute(statement).all()
 
+    appointments = []
+
+    for appointment, user in results:
+        appointments.append({
+            "id": appointment.id,
+            "patient_id": appointment.patient_id,
+            "doctor_id": appointment.doctor_id,
+            "appointment_date": appointment.appointment_date,
+            "start_time": appointment.start_time,
+            "end_time": appointment.end_time,
+            "status": appointment.status,
+            "created_at": appointment.created_at,
+            "patient": {
+                "first_name": user.first_name,
+                "last_name": user.last_name,
+                "phone": user.phone,
+            },
+        })
+
+    return appointments
 
 def complete_doctor_appointment(
     db: Session,
