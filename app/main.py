@@ -3,13 +3,16 @@ from fastapi import FastAPI
 from app.db.base import Base
 from app.db.session import engine
 
+# Models
 from app.models.clinic import Clinic
 from app.models.user import User
-from app.models.profile import DoctorProfile, PatientProfile
+from app.models.profile import DoctorProfile, PatientProfile, AdminProfile
+from app.models.admin_application import AdminApplication
 from app.models.specialization import Specialization
 from app.models.schedule import DoctorSchedule
 from app.models.appointment import Appointment
 
+# API routers
 from app.api.v1.auth import router as auth_router
 from app.api.v1.clinics import router as clinics_router
 from app.api.v1.specializations import router as specializations_router
@@ -24,7 +27,9 @@ app = FastAPI(
     version="0.1.0",
 )
 
+
 Base.metadata.create_all(bind=engine)
+
 
 app.include_router(auth_router, prefix="/api/v1")
 app.include_router(clinics_router, prefix="/api/v1")
