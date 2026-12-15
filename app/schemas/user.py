@@ -1,5 +1,7 @@
 from pydantic import BaseModel, EmailStr
 
+from app.models.enums import UserRole
+
 
 class UserRegister(BaseModel):
     email: EmailStr
@@ -15,11 +17,13 @@ class UserResponse(BaseModel):
     first_name: str
     last_name: str
     phone: str
+    role: UserRole
     is_active: bool
 
     model_config = {
         "from_attributes": True
     }
+
 
 class UserLogin(BaseModel):
     email: EmailStr
