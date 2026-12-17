@@ -19,6 +19,7 @@ from app.api.v1.specializations import router as specializations_router
 from app.api.v1.doctors import router as doctors_router
 from app.api.v1.schedules import router as schedules_router
 from app.api.v1.appointments import router as appointments_router
+from app.api.v1.applications import router as applications_router
 
 
 app = FastAPI(
@@ -37,6 +38,7 @@ app.include_router(specializations_router, prefix="/api/v1")
 app.include_router(doctors_router, prefix="/api/v1")
 app.include_router(schedules_router, prefix="/api/v1")
 app.include_router(appointments_router, prefix="/api/v1")
+app.include_router(applications_router, prefix="/api/v1")
 
 
 @app.get("/")
